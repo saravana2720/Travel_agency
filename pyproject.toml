@@ -1,0 +1,31 @@
+[project]
+name = "travel-agency-ai"
+version = "1.0.0"
+description = "Multi-agent AI Travel Agency System"
+authors = [
+    {name = "Your Name", email = "your.email@example.com"}
+]
+dependencies = [
+    "flask>=2.3.3",
+    "requests>=2.31.0",
+    "python-dotenv>=1.0.0",
+    "openai>=0.28.0",
+    "langchain>=0.0.346",
+    "uvicorn>=0.23.2",
+    "pydantic>=2.4.2",
+    "beautifulsoup4>=4.12.2",
+]
+
+[project.scripts]
+travel-agency = "app:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.uv]
+dev-dependencies = [
+    "pytest>=7.4.2",
+    "black>=23.0.0",
+    "flake8>=6.0.0",
+]

@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold">Your AI-Powered Travel Assistant</h1>
+                <p class="lead">Intelligent travel planning with multi-agent AI technology. Get personalized itineraries, flight options, hotel recommendations, and weather insights.</p>
+            </div>
+            <div class="col-lg-6">
+                <div class="card shadow">
+                    <div class="card-body p-4">
+                        <h4 class="card-title mb-4">Plan Your Trip</h4>
+                        <form id="travelForm">
+                            <div class="mb-3">
+                                <label for="destination" class="form-label">Destination</label>
+                                <input type="text" class="form-control" id="destination" required placeholder="e.g., Paris, France">
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="startDate" class="form-label">Start Date</label>
+                                    <input type="date" class="form-control" id="startDate" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="endDate" class="form-label">End Date</label>
+                                    <input type="date" class="form-control" id="endDate" required>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="budget" class="form-label">Total Budget ($)</label>
+                                <input type="number" class="form-control" id="budget" required min="100" placeholder="1000">
+                            </div>
+                            <div class="mb-3">
+                                <label for="travelers" class="form-label">Number of Travelers</label>
+                                <input type="number" class="form-control" id="travelers" value="1" min="1" max="10">
+                            </div>
+                            <div class="mb-3">
+                                <label for="preferences" class="form-label">Preferences</label>
+                                <textarea class="form-control" id="preferences" rows="2" placeholder="e.g., beach activities, luxury hotels, cultural sites"></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-search me-2"></i> Plan My Trip
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container my-5">
+    <div class="row text-center mb-5">
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card feature-card h-100 shadow">
+                <div class="card-body">
+                    <i class="fas fa-plane fa-3x text-primary mb-3"></i>
+                    <h5>Flight Agent</h5>
+                    <p>Finds the best flight options within your budget</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card feature-card h-100 shadow">
+                <div class="card-body">
+                    <i class="fas fa-hotel fa-3x text-success mb-3"></i>
+                    <h5>Hotel Agent</h5>
+                    <p>Recommends perfect accommodations based on preferences</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card feature-card h-100 shadow">
+                <div class="card-body">
+                    <i class="fas fa-map-marked-alt fa-3x text-warning mb-3"></i>
+                    <h5>Itinerary Agent</h5>
+                    <p>Creates personalized daily activity plans</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card feature-card h-100 shadow">
+                <div class="card-body">
+                    <i class="fas fa-cloud-sun fa-3x text-info mb-3"></i>
+                    <h5>Weather Agent</h5>
+                    <p>Provides weather forecasts and activity suggestions</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="loading-spinner fixed-top" id="loadingSpinner">
+    <div class="d-flex justify-content-center align-items-center min-vh-100 bg-dark bg-opacity-50">
+        <div class="text-center text-white">
+            <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem;"></div>
+            <h4>AI Agents are planning your trip...</h4>
+            <p>This may take a few seconds</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('travelForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const formData = {
+        destination: document.getElementById('destination').value,
+        start_date: document.getElementById('startDate').value,
+        end_date: document.getElementById('endDate').value,
+        budget: parseFloat(document.getElementById('budget').value),
+        travelers: parseInt(document.getElementById('travelers').value),
+        preferences: document.getElementById('preferences').value
+    };
+
+    // Show loading spinner
+    document.getElementById('loadingSpinner').style.display = 'block';
+
+    try {
+        const response = await fetch('/search', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(formData)
+        });
+
+        const result = await response.json();
+        
+        if (result.status === 'success') {
+            // Store result and redirect to results page
+            window.location.href = '/itinerary/temp';
+        } else {
+            alert('Error: ' + result.message);
+        }
+    } catch (error) {
+        alert('Error planning trip: ' + error.message);
+    } finally {
+        document.getElementById('loadingSpinner').style.display = 'none';
+    }
+});
+
+// Set minimum date to today
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('startDate').min = today;
+document.getElementById('endDate').min = today;
+</script>
+
+{% endblock %}
